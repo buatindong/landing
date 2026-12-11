@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buatin Dong — aplikasi kecil untuk kerjaan kantor yang berulang</title>
+<meta name="description" content="Aplikasi desktop offline dan ebook dari Buatin Dong: Gantiin untuk rename file bukti potong dan faktur pajak, Excel Compare, dan Ebook SQL Dasar dan Menengah.">
+<meta property="og:title" content="Buatin Dong">
+<meta property="og:description" content="Kerjaan kantor yang berulang? Buatin dong. Aplikasi offline dan ebook untuk urusan pajak, Excel, dan data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4h24v17l-7 7H4z' fill='%23FFD84D'/%3E%3Cpath d='M21 28v-7h7z' fill='%23E0B52E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --tinta:#2B2140;      /* teks utama, ungu tinta */
+    --tinta-2:#5C5272;    /* teks sekunder */
+    --kertas:#FFFDF8;     /* latar halaman */
+    --garis:#ECE3D6;
+    --kunyit:#FFC93C;     /* tombol utama */
+    --kunyit-tua:#E5AE1C;
+    --stempel:#3949C6;    /* tinta stempel & tautan */
+    --gabus:#E6CFAE;      /* papan gabus */
+    --note-request:#FFE88A;
+    --note-feedback:#C9EDC0;
+    --note-bug:#FFD0DA;
+    --note-info:#CFE4FF;
+    --tulisan:'Kalam', 'Comic Sans MS', cursive;
+    --huruf:'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--kertas);color:var(--tinta);font-family:var(--huruf);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  img,svg{display:block;max-width:100%}
+  a{color:var(--stempel)}
+  :focus-visible{outline:3px solid var(--stempel);outline-offset:3px;border-radius:4px}
+  .wadah{width:min(1120px,100% - 40px);margin-inline:auto}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---------- tombol ---------- */
+  .tombol{display:inline-flex;align-items:center;gap:.5em;font:700 16px/1 var(--huruf);padding:15px 22px;border-radius:12px;text-decoration:none;border:2px solid var(--tinta);cursor:pointer;color:var(--tinta);background:transparent}
+  .tombol-utama{background:var(--kunyit);box-shadow:0 4px 0 var(--tinta)}
+  .tombol-utama:hover{background:var(--kunyit-tua)}
+  .tombol-utama:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tinta)}
+  .tombol[aria-disabled="true"],.tombol:disabled{background:#F1ECE4;border-color:#CFC6B8;color:#857B92;box-shadow:none;cursor:not-allowed}
+
+  /* ---------- header ---------- */
+  .kepala{padding:22px 0}
+  .kepala .wadah{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--tinta);text-decoration:none;letter-spacing:-.01em}
+  .logo svg{width:28px;height:28px}
+  .nav{display:flex;gap:22px}
+  .nav a{color:var(--tinta);text-decoration:none;font-weight:500;font-size:15px}
+  .nav a:hover{text-decoration:underline;text-underline-offset:4px}
+  .kepala .nav{margin-left:auto}
+  .tombol-dukung{font-weight:700;font-size:15px;color:var(--tinta);text-decoration:none;padding:8px 14px;border-radius:999px;border:2px solid var(--tinta);background:var(--note-request)}
+  .tombol-dukung:hover{background:var(--kunyit)}
+  .label-jenis span.gratis{background:#FFF0B8;color:#6B5200}
+
+  /* ---------- dukung / donasi ---------- */
+  .dukung .wadah{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center}
+  .dukung .pengantar{margin-bottom:28px}
+  .dukung .catatan-kecil{font-size:14px;color:var(--tinta-2);margin:16px 0 0;max-width:52ch}
+  .nota{width:280px;background:#fff;padding:24px 22px 34px;text-align:center;box-shadow:0 14px 24px -16px rgba(60,40,10,.45);transform:rotate(1.5deg);position:relative;
+    -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 51% repeat-x,linear-gradient(#000 0 0) top/100% 50.5% no-repeat;
+            mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/16px 51% repeat-x,linear-gradient(#000 0 0) top/100% 50.5% no-repeat}
+  .nota b{display:block;font-size:15px;margin-bottom:4px}
+  .nota span{display:block;font-size:13px;color:var(--tinta-2);margin-bottom:14px}
+  .nota img{width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--garis)}
+  .nota .garis-putus{border-top:2px dashed var(--garis);margin:14px 0 10px}
+  .nota small{font-size:12.5px;color:var(--tinta-2)}
+
+  /* dialog setelah download */
+  .dialog-donasi{border:2px solid var(--tinta);border-radius:16px;padding:0;max-width:min(440px,92vw);color:var(--tinta);background:var(--kertas);box-shadow:8px 8px 0 rgba(43,33,64,.18)}
+  .dialog-donasi::backdrop{background:rgba(43,33,64,.45)}
+  .dialog-donasi .isi{padding:28px 26px 24px}
+  .dialog-donasi h2{font-size:24px;letter-spacing:-.02em;line-height:1.2;margin:0 0 10px}
+  .dialog-donasi p{margin:0 0 20px;color:var(--tinta-2)}
+  .dialog-donasi .qris-kecil{display:block;width:180px;margin:0 auto 18px;border:1px solid var(--garis);image-rendering:pixelated}
+  .dialog-donasi .aksi{gap:10px}
+  .dialog-donasi .nanti{background:none;border:0;font:500 15px var(--huruf);color:var(--tinta-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:12px 6px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:48px 0 88px;overflow-x:clip}
+  .hero .wadah{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+  .hero h1{font-size:clamp(40px,6vw,68px);line-height:1.04;letter-spacing:-.035em;font-weight:800;margin:0 0 22px;max-width:12ch}
+  .hero p{font-size:19px;color:var(--tinta-2);max-width:46ch;margin:0 0 32px}
+  .aksi{display:flex;flex-wrap:wrap;gap:14px}
+
+  .catatan-hero{position:relative;justify-self:center;width:min(380px,100%);aspect-ratio:1/1;background:var(--note-request);padding:40px 36px;transform:rotate(-3deg);box-shadow:0 18px 30px -18px rgba(60,40,10,.45), 0 2px 0 rgba(60,40,10,.08);font-family:var(--tulisan);font-size:clamp(24px,2.6vw,30px);line-height:1.35;color:#3A2E4F}
+  .catatan-hero::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:30px;transform:translateX(-50%) rotate(2deg);background:rgba(255,255,255,.55);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .catatan-hero .jadinya{position:absolute;left:36px;bottom:34px;font-size:20px;color:#6B5A2A}
+  .catatan-hero .jadinya b{font-family:var(--huruf);font-size:18px;color:var(--tinta)}
+  .stempel{position:absolute;right:-26px;bottom:78px;padding:10px 16px;border:4px solid var(--stempel);border-radius:10px;color:var(--stempel);font:800 19px/1.1 var(--huruf);letter-spacing:.06em;text-transform:uppercase;transform:rotate(-12deg);background:rgba(255,253,248,.35);mix-blend-mode:multiply;text-align:center}
+  .stempel small{display:block;font-size:11px;letter-spacing:.12em;font-weight:700;margin-top:3px}
+  @media (prefers-reduced-motion:no-preference){
+    .stempel{animation:cap .45s cubic-bezier(.3,1.6,.5,1) .6s both}
+    @keyframes cap{0%{opacity:0;transform:rotate(-12deg) scale(1.9)}70%{opacity:1}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+  }
+
+  /* ---------- section umum ---------- */
+  .bagian{padding:88px 0}
+  .bagian h2{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
+  .bagian .pengantar{color:var(--tinta-2);font-size:18px;max-width:56ch;margin:0 0 48px}
+
+  /* ---------- produk ---------- */
+  .produk{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:44px 0;border-top:2px dashed var(--garis)}
+  .produk:first-of-type{border-top:0}
+  .produk:nth-of-type(even) .peraga{order:2}
+  .produk h3{font-size:30px;letter-spacing:-.025em;margin:0 0 10px;line-height:1.15}
+  .produk p{margin:0 0 22px;color:var(--tinta-2);max-width:44ch}
+  .label-jenis{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .label-jenis span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:#F3EDE3;color:var(--tinta-2)}
+  .label-jenis span.offline{background:#E3F3DE;color:#2F5B27}
+  .menyusul{display:block;margin-top:12px;font-size:14px;color:var(--tinta-2)}
+
+  .peraga{background:#fff;border:2px solid var(--tinta);border-radius:14px;box-shadow:8px 8px 0 var(--garis);overflow:hidden;font-size:14px}
+  .peraga .bilah{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:2px solid var(--tinta);background:#F7F2EA;font-weight:700;font-size:13px}
+  .peraga .bilah i{width:10px;height:10px;border-radius:50%;background:#D9CFC0}
+  .peraga .bilah span{margin-left:8px}
+  .isi-peraga{padding:16px}
+  .baris-file{display:grid;grid-template-columns:1fr 24px 1.35fr;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--garis);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+  .baris-file:last-child{border-bottom:0}
+  .baris-file .lama{color:#8A8197;text-decoration:line-through}
+  .baris-file .baru{color:var(--tinta);font-weight:700;background:#FFF4C2;padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+  .baris-file svg{width:18px;color:#8A8197}
+
+  .grid-excel{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid-excel table{width:100%;border-collapse:collapse;font-size:12.5px}
+  .grid-excel caption{text-align:left;font-weight:700;font-size:12px;color:var(--tinta-2);padding-bottom:6px}
+  .grid-excel td,.grid-excel th{border:1px solid #DCD3C5;padding:5px 7px;text-align:left}
+  .grid-excel th{background:#F7F2EA;font-weight:700}
+  .grid-excel td.beda{background:var(--note-bug);font-weight:700}
+  .ringkas-beda{margin-top:12px;font-size:13px;font-weight:700;color:#9A2443}
+
+  .peraga-buku{display:grid;place-items:center;padding:34px 16px;background:repeating-linear-gradient(0deg,#FBF7F0 0 27px,#EFE6D8 27px 28px)}
+  .sampul{width:210px;aspect-ratio:3/4;background:var(--stempel);color:#fff;border-radius:4px 12px 12px 4px;padding:22px 18px;box-shadow:-6px 0 0 #2A36A0 inset, 6px 10px 0 rgba(43,33,64,.18);display:flex;flex-direction:column;justify-content:space-between}
+  .sampul b{font-size:24px;line-height:1.1;letter-spacing:-.02em}
+  .sampul code{display:block;font-size:11.5px;line-height:1.5;background:rgba(255,255,255,.13);padding:8px;border-radius:6px;white-space:pre}
+  .sampul small{font-size:12px;opacity:.85}
+
+  /* ---------- keunggulan ---------- */
+  .alasan{background:#FFF6DC}
+  .daftar-alasan{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin:0;padding:0;list-style:none}
+  .daftar-alasan li{border-left:4px solid var(--kunyit);padding-left:20px}
+  .daftar-alasan h3{margin:0 0 8px;font-size:21px;letter-spacing:-.015em}
+  .daftar-alasan p{margin:0;color:var(--tinta-2)}
+
+  /* ---------- keamanan ---------- */
+  .alamat{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding:16px 20px;border:2px solid var(--tinta);border-radius:12px;background:#fff;margin-bottom:28px;max-width:720px}
+  .alamat span{color:var(--tinta-2);font-size:15px}
+  .alamat strong{font-size:18px;overflow-wrap:anywhere}
+  .wadah-tabel{overflow-x:auto;margin-bottom:12px}
+  .tabel-rilis{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+  .tabel-rilis th,.tabel-rilis td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--garis);vertical-align:top}
+  .tabel-rilis thead th{font-size:14px;color:var(--tinta-2);border-bottom:2px solid var(--tinta)}
+  .tabel-rilis tbody th{white-space:nowrap}
+  .tabel-rilis tbody th small{display:block;font-weight:400;color:var(--tinta-2);font-size:13px}
+  .tabel-rilis code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all;display:block;margin-bottom:6px}
+  .salin{font:700 13px var(--huruf);color:var(--stempel);background:none;border:1.5px solid currentColor;border-radius:6px;padding:3px 10px;cursor:pointer}
+  .rilis-kosong{color:var(--tinta-2);margin:0 0 12px}
+  .kolom-cek{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:44px}
+  .kolom-cek h3{font-size:21px;letter-spacing:-.015em;margin:0 0 8px}
+  .kolom-cek p{color:var(--tinta-2);margin:0 0 12px;max-width:56ch}
+  .kolom-cek ol{margin:0;padding-left:1.3em;color:var(--tinta-2)}
+  .kolom-cek li{margin-bottom:10px;padding-left:4px}
+  .kolom-cek b{color:var(--tinta)}
+  .perintah{display:inline-block;margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#2B2140;color:#FFF4C2;padding:6px 10px;border-radius:6px;overflow-wrap:anywhere}
+
+  /* ---------- jasa ---------- */
+  .jasa .wadah{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
+  .daftar-jasa{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .daftar-jasa li{border:2px solid var(--garis);border-radius:12px;padding:16px 18px;background:#fff}
+  .daftar-jasa b{display:block;font-size:17px}
+  .daftar-jasa span{color:var(--tinta-2);font-size:15px}
+
+  /* ---------- testimoni (hanya tampil kalau CONFIG.testimoni berisi) ---------- */
+  .testimoni[hidden]{display:none}
+  .daftar-testimoni{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin:0;padding:0;list-style:none}
+  .daftar-testimoni blockquote{margin:0 0 10px;font-size:18px}
+  .daftar-testimoni cite{font-style:normal;font-weight:700;color:var(--tinta-2);font-size:15px}
+
+  /* ---------- papan request ---------- */
+  .papan{background-color:var(--gabus);background-image:radial-gradient(rgba(120,80,30,.16) 1.2px,transparent 1.3px),radial-gradient(rgba(255,255,255,.25) 1px,transparent 1.2px);background-size:14px 14px,22px 22px;background-position:0 0,7px 9px;border-top:10px solid #C9A97C;border-bottom:10px solid #C9A97C}
+  .papan .pengantar{color:#4A3F56}
+  .legenda{display:flex;flex-wrap:wrap;gap:16px;margin:-28px 0 36px;font-size:14px;font-weight:700}
+  .legenda span{display:inline-flex;align-items:center;gap:8px}
+  .legenda i{width:16px;height:16px;border-radius:2px;display:inline-block;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .isi-papan{display:grid;grid-template-columns:340px 1fr;gap:40px;align-items:start}
+
+  .catatan{position:relative;background:var(--note-request);padding:26px 22px 20px;box-shadow:0 12px 18px -12px rgba(60,40,10,.55),0 1px 0 rgba(60,40,10,.1);font-family:var(--tulisan);font-size:20px;line-height:1.35;color:#3A2E4F}
+  .catatan::before{content:"";position:absolute;top:-8px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FF8A8A,#C62B3B 70%);box-shadow:0 2px 3px rgba(0,0,0,.35)}
+  .catatan[data-jenis="Feedback"]{background:var(--note-feedback)}
+  .catatan[data-jenis="Lapor bug"]{background:var(--note-bug)}
+  .catatan[data-jenis="Info"]{background:var(--note-info)}
+  .catatan .meta{font-family:var(--huruf);font-size:12.5px;font-weight:700;color:rgba(43,33,64,.65);margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .catatan .balasan{margin-top:12px;padding-top:10px;border-top:1.5px dashed rgba(43,33,64,.25);font-size:17px;color:var(--stempel)}
+  .catatan .balasan b{font-family:var(--huruf);font-size:12.5px}
+  .catatan .tunggu{position:absolute;top:10px;right:10px;font-family:var(--huruf);font-size:11px;font-weight:700;background:rgba(255,255,255,.7);padding:2px 8px;border-radius:999px}
+
+  .dinding{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:34px 26px;padding-top:10px}
+  .dinding .catatan{min-height:170px;overflow-wrap:anywhere;display:flex;flex-direction:column}
+  .dinding .catatan .meta{margin-top:auto;padding-top:12px}
+
+  /* form = catatan kosong untuk ditulis */
+  .form-catatan{background:#FFFDF2;transform:rotate(-1.2deg)}
+  .form-catatan h3{font-family:var(--huruf);font-size:20px;margin:0 0 14px;letter-spacing:-.01em}
+  .form-catatan label,.form-catatan legend{display:block;font-family:var(--huruf);font-size:14px;font-weight:700;margin:0 0 6px}
+  .form-catatan fieldset{border:0;padding:0;margin:0 0 14px}
+  .pilih-jenis{display:flex;flex-wrap:wrap;gap:8px}
+  .pilih-jenis label{margin:0;cursor:pointer}
+  .pilih-jenis input{position:absolute;opacity:0}
+  .pilih-jenis span{display:inline-block;padding:6px 12px;border-radius:8px;border:2px solid rgba(43,33,64,.25);font-size:14px;font-weight:700}
+  .pilih-jenis input:checked + span{border-color:var(--tinta);box-shadow:0 2px 0 var(--tinta)}
+  .pilih-jenis input:focus-visible + span{outline:3px solid var(--stempel);outline-offset:2px}
+  .pilih-jenis .j-request span{background:var(--note-request)}
+  .pilih-jenis .j-feedback span{background:var(--note-feedback)}
+  .pilih-jenis .j-bug span{background:var(--note-bug)}
+  .form-catatan input[type=text],.form-catatan select,.form-catatan textarea{width:100%;font:400 16px/1.4 var(--huruf);color:var(--tinta);background:#fff;border:2px solid rgba(43,33,64,.25);border-radius:8px;padding:9px 11px;margin-bottom:14px}
+  .form-catatan textarea{font-family:var(--tulisan);font-size:20px;min-height:120px;resize:vertical;background:repeating-linear-gradient(0deg,#fff 0 29px,#EDE6DA 29px 30px);line-height:30px;padding-top:4px}
+  .form-catatan input:focus,.form-catatan select:focus,.form-catatan textarea:focus{outline:none;border-color:var(--stempel)}
+  .info-kontak{display:block;font-family:var(--huruf);font-size:12.5px;line-height:1.4;color:var(--tinta-2);margin:-8px 0 16px}
+  .sisa{display:block;text-align:right;font-family:var(--huruf);font-size:12px;color:var(--tinta-2);margin:-10px 0 12px}
+  .form-catatan .tombol{width:100%;justify-content:center}
+  .pesan-status{font-family:var(--huruf);font-size:14px;font-weight:500;margin:12px 0 0;min-height:1.4em}
+  .pesan-status.gagal{color:#9A2443}
+
+  /* ---------- footer ---------- */
+  .kaki{padding:40px 0 56px;font-size:15px;color:var(--tinta-2)}
+  .kaki .wadah{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}
+
+  /* ---------- pengumuman ---------- */
+  .pengumuman{background:var(--tinta);color:#FFF4C2;font-size:15px;font-weight:500;text-align:center;padding:10px 20px}
+  .pengumuman a{color:var(--kunyit);font-weight:700;margin-left:8px}
+
+  /* ---------- harga ---------- */
+  .label-jenis span.harga-label{background:var(--tinta);color:#FFF4C2}
+  .harga-produk{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:-6px 0 20px}
+  .harga-produk strong{font-size:28px;letter-spacing:-.02em;line-height:1.1}
+  .harga-produk s{color:#8A8197;font-size:17px}
+  .harga-produk .diskon{font-size:13px;font-weight:800;background:var(--note-bug);color:#9A2443;padding:3px 9px;border-radius:999px}
+  .harga-produk small{flex-basis:100%;font-size:14px;color:var(--tinta-2)}
+  .produk.tanpa-peraga{grid-template-columns:1fr}
+  .produk.tanpa-peraga > div{max-width:640px}
+  .peraga-gambar img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  .peraga-gambar .kosong{aspect-ratio:4/3;display:grid;place-items:center;background:repeating-linear-gradient(45deg,#FBF7F0 0 12px,#F3EDE3 12px 24px);font-weight:800;font-size:28px;color:var(--tinta-2);padding:20px;text-align:center}
+
+  .kartu-harga{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin:0;padding:0;list-style:none}
+  .kartu-harga li{background:#fff;border:2px solid var(--tinta);border-radius:14px;box-shadow:6px 6px 0 var(--garis);padding:24px 22px;display:flex;flex-direction:column;gap:6px}
+  .kartu-harga .jenis{font-size:13px;font-weight:700;color:var(--tinta-2);text-transform:uppercase;letter-spacing:.06em}
+  .kartu-harga h3{margin:0;font-size:21px;letter-spacing:-.015em;line-height:1.2}
+  .kartu-harga .harga-produk{margin:8px 0 14px}
+  .kartu-harga .tombol{margin-top:auto;justify-content:center}
+  .daftar-jasa .harga-jasa{display:block;margin-top:6px;font-size:14px;font-weight:700;color:var(--stempel)}
+
+  /* sebelum data termuat */
+  main[aria-busy="true"] .dinamis{opacity:0}
+  .dinamis{transition:opacity .2s}
+  .pratinjau{position:fixed;left:12px;bottom:12px;z-index:9;background:var(--stempel);color:#fff;font:700 13px var(--huruf);padding:8px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+
+  /* ---------- responsif ---------- */
+  @media (max-width:900px){
+    .hero .wadah,.produk,.jasa .wadah,.isi-papan,.dukung .wadah,.kolom-cek{grid-template-columns:1fr}
+    .kolom-cek{gap:32px}
+    .nota{justify-self:center}
+    .hero{padding-top:24px}
+    .catatan-hero{margin-top:12px;width:min(340px,86%)}
+    .stempel{right:-14px}
+    .produk:nth-of-type(even) .peraga{order:0}
+    .produk{gap:28px}
+    .daftar-alasan{grid-template-columns:1fr;gap:28px}
+    .form-catatan{transform:none}
+  }
+  @media (max-width:560px){
+    body{font-size:16px}
+    .nav{display:none}
+    .bagian{padding:64px 0}
+    .daftar-jasa{grid-template-columns:1fr}
+    .grid-excel{grid-template-columns:1fr}
+    .aksi .tombol{flex:1 1 100%;justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<div class="pengumuman" id="pengumuman" hidden></div>
+
+<header class="kepala">
+  <div class="wadah">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h24v17l-7 7H4z" fill="#FFD84D" stroke="#2B2140" stroke-width="2" stroke-linejoin="round"/><path d="M21 28v-7h7" fill="#E5AE1C" stroke="#2B2140" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span data-isi="situs.nama">Buatin Dong</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Navigasi utama">
+      <a href="#produk">Produk</a>
+      <a href="#harga" data-bagian="harga">Harga</a>
+      <a href="#keamanan" data-bagian="keamanan">Keamanan</a>
+      <a href="#jasa" data-bagian="jasa">Jasa</a>
+      <a href="#papan" data-bagian="papan">Papan request</a>
+    </nav>
+    <a class="tombol-dukung" href="#dukung" data-donasi>Traktir</a>
+  </div>
+</header>
+
+<main id="isi" aria-busy="true">
+  <section class="hero">
+    <div class="wadah">
+      <div>
+        <h1 data-isi="hero.judul">Kerjaan kantor yang berulang? Buatin dong.</h1>
+        <p data-isi="hero.teks">Aplikasi kecil dan ebook untuk urusan kantor sehari-hari: pajak, Excel, dan data. Aplikasinya jalan offline, jadi filemu tetap di komputermu.</p>
+        <div class="aksi">
+          <a class="tombol tombol-utama" href="#produk" data-isi="hero.tombolUtama">Lihat aplikasinya</a>
+          <a class="tombol" href="#papan" data-bagian="papan" data-isi="hero.tombolKedua">Tulis request</a>
+        </div>
+      </div>
+      <div class="catatan-hero" role="img" id="catatan-hero">
+        <span data-isi="hero.catatan">buatin dong aplikasi buat ganti nama ratusan file bukti potong sekaligus…</span>
+        <div class="stempel" aria-hidden="true" id="stempel">Sudah<br>dibuatin<small>Buatin Dong</small></div>
+        <div class="jadinya" aria-hidden="true" id="jadinya">jadinya: <b>Gantiin</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian" id="produk" aria-labelledby="judul-produk">
+    <div class="wadah">
+      <h2 id="judul-produk" data-isi="bagianProduk.judul">Yang sudah dibuatin</h2>
+      <p class="pengantar" data-isi="bagianProduk.pengantar">Masing-masing lahir dari pekerjaan yang biasanya dikerjakan manual, satu per satu.</p>
+      <div id="daftar-produk" class="dinamis"></div>
+    </div>
+  </section>
+
+  <section class="bagian harga" id="harga" aria-labelledby="judul-harga" data-bagian="harga" hidden>
+    <div class="wadah">
+      <h2 id="judul-harga" data-isi="daftarHarga.judul">Daftar harga</h2>
+      <p class="pengantar" data-isi="daftarHarga.pengantar"></p>
+      <ul class="kartu-harga" id="kartu-harga"></ul>
+    </div>
+  </section>
+
+  <section class="bagian alasan" id="alasan" aria-labelledby="judul-alasan" data-bagian="alasan">
+    <div class="wadah">
+      <h2 id="judul-alasan" data-isi="alasan.judul">Kenapa Buatin Dong</h2>
+      <p class="pengantar" data-isi="alasan.pengantar">Dibuat oleh orang yang juga mengerjakan kerjaan kantor yang sama.</p>
+      <ul class="daftar-alasan dinamis" id="daftar-alasan"></ul>
+    </div>
+  </section>
+
+  <section class="bagian keamanan" id="keamanan" aria-labelledby="judul-keamanan" data-bagian="keamanan">
+    <div class="wadah">
+      <h2 id="judul-keamanan">Cara memastikan file aman</h2>
+      <p class="pengantar">Aplikasi <span data-isi="situs.nama">Buatin Dong</span> berjalan offline dan tidak mengirim filemu ke internet. Supaya kamu tidak perlu percaya begitu saja, ini yang bisa kamu cek sendiri.</p>
+
+      <div class="alamat">
+        <span>Download hanya dari alamat resmi ini:</span>
+        <strong id="alamat-resmi"></strong>
+      </div>
+
+      <div class="wadah-tabel" id="wadah-tabel">
+        <table class="tabel-rilis">
+          <caption class="sr">Hash SHA-256 dan hasil scan VirusTotal untuk setiap rilis</caption>
+          <thead><tr><th scope="col">File</th><th scope="col">SHA-256</th><th scope="col">VirusTotal</th></tr></thead>
+          <tbody id="tabel-rilis"></tbody>
+        </table>
+      </div>
+      <p class="rilis-kosong" id="rilis-kosong">Hash SHA-256 dan hasil scan VirusTotal dicantumkan di sini setiap ada rilis baru.</p>
+
+      <div class="kolom-cek">
+        <div>
+          <h3>Cek hash file</h3>
+          <p>Hash adalah sidik jari file. Kalau satu byte saja berubah, hash-nya ikut berubah.</p>
+          <ol>
+            <li>Buka folder tempat file tersimpan, klik kanan di ruang kosong, pilih <b>Open in Terminal</b>. Di Windows 10: tahan Shift, klik kanan, pilih <b>Open PowerShell window here</b>.</li>
+            <li>Jalankan perintah ini (ganti nama filenya):<br><code class="perintah" id="contoh-perintah">Get-FileHash .\Gantiin.zip -Algorithm SHA256</code></li>
+            <li>Bandingkan hasilnya dengan SHA-256 di tabel. Kalau tidak sama persis, jangan buka filenya<span data-bagian="papan">, dan kabari lewat papan request</span>.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Kalau muncul "Windows protected your PC"</h3>
+          <p>Layar biru ini muncul untuk aplikasi yang belum dikenal Windows, termasuk aplikasi kecil yang belum memakai sertifikat tanda tangan digital berbayar. Peringatan ini tidak berarti filenya berbahaya, tapi juga bukan jaminan aman.</p>
+          <p>Lanjutkan dengan <b>More info</b> lalu <b>Run anyway</b> hanya kalau file diunduh dari alamat resmi di atas dan hash-nya cocok. Kalau aplikasinya tersedia di Microsoft Store, pasang dari sana saja.</p>
+          <p>Jangan pernah mematikan antivirus untuk memasang aplikasi apa pun, termasuk dari <span data-isi="situs.nama">Buatin Dong</span>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian jasa" id="jasa" aria-labelledby="judul-jasa" data-bagian="jasa">
+    <div class="wadah">
+      <div>
+        <h2 id="judul-jasa" data-isi="jasa.judul">Belum ada yang pas? Buatin aja.</h2>
+        <p class="pengantar" data-isi="jasa.pengantar">Selain produk di atas, Buatin Dong juga menerima pembuatan aplikasi dan bantuan IT lain sesuai kebutuhanmu.</p>
+        <div class="aksi" id="aksi-jasa">
+          <a class="tombol tombol-utama" href="#papan" data-isi-jenis="Request" data-bagian="papan">Tulis request</a>
+        </div>
+      </div>
+      <ul class="daftar-jasa dinamis" id="daftar-jasa"></ul>
+    </div>
+  </section>
+
+  <section class="bagian testimoni" id="testimoni" aria-labelledby="judul-testimoni" hidden>
+    <div class="wadah">
+      <h2 id="judul-testimoni">Kata pemakai</h2>
+      <ul class="daftar-testimoni"></ul>
+    </div>
+  </section>
+
+  <section class="bagian papan" id="papan" aria-labelledby="judul-papan" data-bagian="papan">
+    <div class="wadah">
+      <h2 id="judul-papan">Papan request</h2>
+      <p class="pengantar">Minta dibuatin aplikasi, kasih masukan, atau laporkan bug. Catatanmu tampil di papan ini setelah dicek.</p>
+      <div class="legenda" aria-hidden="true">
+        <span><i style="background:var(--note-request)"></i>Request</span>
+        <span><i style="background:var(--note-feedback)"></i>Feedback</span>
+        <span><i style="background:var(--note-bug)"></i>Lapor bug</span>
+      </div>
+
+      <div class="isi-papan">
+        <form class="catatan form-catatan" id="form-catatan" novalidate>
+          <h3>Tempel catatan baru</h3>
+          <fieldset>
+            <legend>Jenis catatan</legend>
+            <div class="pilih-jenis">
+              <label class="j-request"><input type="radio" name="jenis" value="Request" checked><span>Request</span></label>
+              <label class="j-feedback"><input type="radio" name="jenis" value="Feedback"><span>Feedback</span></label>
+              <label class="j-bug"><input type="radio" name="jenis" value="Lapor bug"><span>Lapor bug</span></label>
+            </div>
+          </fieldset>
+          <label for="f-produk">Untuk</label>
+          <select id="f-produk" name="produk">
+            <option value="Umum">Umum / ide baru</option>
+          </select>
+          <label for="f-pesan">Catatanmu</label>
+          <textarea id="f-pesan" name="pesan" maxlength="280" required placeholder="buatin dong…" aria-describedby="f-sisa"></textarea>
+          <span class="sisa" id="f-sisa">280 karakter lagi</span>
+          <label for="f-nama">Nama (boleh dikosongkan)</label>
+          <input type="text" id="f-nama" name="nama" maxlength="40" autocomplete="nickname" placeholder="Anonim">
+          <label for="f-kontak">WhatsApp atau email (opsional)</label>
+          <input type="text" id="f-kontak" name="kontak" maxlength="80" autocomplete="email" placeholder="08xx atau nama@email.com" aria-describedby="f-kontak-info">
+          <span class="info-kontak" id="f-kontak-info">Hanya dipakai untuk membalas catatanmu. Tidak ditampilkan di papan.</span>
+          <button class="tombol tombol-utama" type="submit" id="f-kirim">Tempel catatan</button>
+          <p class="pesan-status" id="f-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="dinding" id="dinding" aria-label="Catatan dari pengunjung" role="list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bagian dukung" id="dukung" aria-labelledby="judul-dukung" data-donasi>
+    <div class="wadah">
+      <div>
+        <h2 id="judul-dukung" data-isi="donasi.judul">Semuanya gratis. Mau traktir?</h2>
+        <p class="pengantar" data-isi="donasi.teks"></p>
+        <div class="aksi">
+          <a class="tombol tombol-utama" data-trakteer target="_blank" rel="noopener" href="#">Traktir lewat Trakteer</a>
+        </div>
+        <p class="catatan-kecil">Traktiran bersifat sukarela dan tidak mengubah apa pun: harga dan akses produk tetap sama untuk semua orang.</p>
+      </div>
+      <div class="nota" data-qris>
+        <b>Scan QRIS</b>
+        <span>Bisa pakai aplikasi bank atau e-wallet apa saja</span>
+        <img alt="Kode QRIS untuk traktir" width="236" height="236" loading="lazy">
+        <div class="garis-putus"></div>
+        <small>Nominal bebas. Terima kasih!</small>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="dialog-donasi" id="dialog-donasi" aria-labelledby="judul-dialog">
+  <div class="isi">
+    <h2 id="judul-dialog">Download dimulai</h2>
+    <p id="teks-dialog"></p>
+    <img class="qris-kecil" data-qris alt="Kode QRIS untuk traktir" width="180" height="180">
+    <div class="aksi">
+      <a class="tombol tombol-utama" data-trakteer target="_blank" rel="noopener" href="#">Traktir lewat Trakteer</a>
+      <button type="button" class="nanti" id="tutup-dialog">Nanti saja</button>
+    </div>
+  </div>
+</dialog>
+
+<footer class="kaki">
+  <div class="wadah">
+    <span>© <span id="tahun">2026</span> <span data-isi="situs.nama">Buatin Dong</span></span>
+    <a href="#papan" data-bagian="papan" data-isi="situs.footer">Ada ide? Tempel di papan request</a>
+  </div>
+</footer>
+
+<script type="module" src="/app.mjs"></script>
+</body>
+</html>

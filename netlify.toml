@@ -1,0 +1,28 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+  # tidak ada langkah build: HTML/JS langsung dipakai apa adanya
+  command = "echo 'tanpa build'"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Halaman admin tidak boleh diindeks mesin pencari dan tidak boleh di-embed
+[[headers]]
+  for = "/dapur/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[headers]]
+  for = "/*.mjs"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

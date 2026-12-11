@@ -47,7 +47,7 @@ Buka `https://<situsmu>/dapur/` lalu masuk dengan `ADMIN_PASSWORD`.
 | **Produk & harga** | Tambah/hapus/duplikat/urutkan produk. Nama, jenis, label, deskripsi, **harga jual, harga coret (diskon otomatis dihitung), catatan harga**, link download / pembelian / Microsoft Store / demo, info rilis (versi, nama file, SHA-256, VirusTotal), dan peraga (daftar rename, tabel Excel, sampul ebook, gambar yang bisa diunggah, atau tanpa peraga). Produk bisa disembunyikan tanpa dihapus. |
 | **Tampilan umum** | Nama situs, judul & deskripsi untuk Google, pengumuman di atas halaman (mis. promo), teks hero dan sticky note, judul bagian produk. |
 | **Bagian halaman** | Nyalakan/matikan bagian Daftar harga, Kenapa kami, Keamanan, Jasa (dengan harga teks bebas per jasa, mis. "mulai Rp 500 rb"). |
-| **Kontak & pemesanan** | Nomor WhatsApp dan template pesan `{produk}` / `{harga}`. |
+| **WhatsApp & pemesanan** | Nomor WhatsApp dan template pesan `{produk}` / `{harga}`. |
 | **Papan request** | Alamat Google Form, entry ID, link CSV (panduan di bawah). |
 | **Donasi** | Link Trakteer, unggah gambar QRIS, teks ajakan. |
 | **Testimoni** | Hanya testimoni asli dengan izin orangnya. |

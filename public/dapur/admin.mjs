@@ -214,9 +214,9 @@ const SKEMA = [
     ]
   },
   {
-    id: "kontak", judul: "Kontak & pemesanan",
+    id: "kontak", judul: "WhatsApp & pemesanan",
     isi: [{ tipe: "kartu", label: "Pemesanan lewat WhatsApp", isi: [
-      { tipe: "teks", jalur: "kontak.whatsapp", label: "Nomor WhatsApp", bantuan: "mis. 0812xxxx atau 62812xxxx. Dipakai untuk tombol beli produk berbayar yang tidak punya link pembelian, dan tombol Chat di bagian Jasa." },
+      { tipe: "whatsapp", jalur: "kontak.whatsapp", label: "Nomor WhatsApp", bantuan: "Boleh ditulis 0812…, 62812…, atau +62 812…. Satu nomor ini dipakai di halaman Tentang, bagian Jasa, dan tombol beli produk berbayar yang tidak punya link pembelian." },
       { tipe: "area", jalur: "kontak.templatePesan", label: "Pesan otomatis", bantuan: "{produk} dan {harga} diganti otomatis." },
       { tipe: "teks", jalur: "kontak.email", label: "Email (catatan internal, belum ditampilkan)" }
     ]}]
@@ -271,7 +271,7 @@ const SKEMA = [
   },
   {
     id: "tentang", judul: "Tentang",
-    bantuan: "Halaman /tentang/. Cukup info secukupnya: tidak perlu nama lengkap, alamat, atau tempat kerja. Tombol WhatsApp memakai nomor dari tab Kontak & pemesanan.",
+    bantuan: "Halaman /tentang/. Cukup info secukupnya: tidak perlu nama lengkap, alamat, atau tempat kerja.",
     isi: [
       { tipe: "kartu", label: "Tampilan", isi: [
         { tipe: "cek", jalur: "tentang.tampil", label: "Tampilkan halaman Tentang (dan tautannya di menu & footer)" }
@@ -287,6 +287,7 @@ const SKEMA = [
         { tipe: "teks", jalur: "tentang.keahlian", label: "Yang biasa dikerjakan", bantuan: "Pisahkan dengan koma." }
       ]},
       { tipe: "kartu", label: "Kontak", isi: [
+        { tipe: "whatsapp", jalur: "kontak.whatsapp", label: "Nomor WhatsApp", bantuan: "Nomor yang sama dengan tab WhatsApp & pemesanan; mengubah di sini ikut mengubah di sana. Saran: pakai nomor WhatsApp Business atau nomor terpisah dari nomor pribadi." },
         { tipe: "baris", kelas: "dua", isi: [
           { tipe: "teks", jalur: "tentang.teksWhatsapp", label: "Teks tombol WhatsApp" },
           { tipe: "teks", jalur: "tentang.catatanBalas", label: "Catatan waktu balas", bantuan: "Kosong = tidak ditampilkan" }
@@ -361,6 +362,30 @@ function bangunField(f, obj, konteks) {
       const s = el("select", { id, onchange: (e) => ubah(e.target.value) },
         f.opsi.map(([v, t]) => el("option", { value: v, text: t, selected: ambil(obj, f.jalur) === v })));
       return el("div", { class: "field" }, el("label", { for: id, text: f.label }), s, bantuan);
+    }
+    case "whatsapp": {
+      const i = el("input", { type: "tel", id, inputmode: "tel", value: ambil(obj, f.jalur) || "",
+        placeholder: "mis. 0812 3456 7890", autocomplete: "off", "aria-describedby": id + "-st" });
+      const status = el("p", { class: "status-wa", id: id + "-st", role: "status" });
+      const segar = () => {
+        let n = i.value.replace(/\D/g, "");
+        if (n.startsWith("0")) n = "62" + n.slice(1);
+        status.textContent = "";
+        if (!n) {
+          status.className = "status-wa kosong";
+          status.append("Belum diisi: tombol WhatsApp tidak tampil di halaman Tentang, bagian Jasa, dan tombol beli produk berbayar.");
+        } else if (n.length < 10 || n.length > 15) {
+          status.className = "status-wa kosong";
+          status.append("Nomor tampaknya belum lengkap (" + n + ").");
+        } else {
+          status.className = "status-wa aktif";
+          status.append("Tombol WhatsApp aktif → wa.me/" + n + " ",
+            el("a", { href: "https://wa.me/" + n, target: "_blank", rel: "noopener", text: "Coba buka" }));
+        }
+      };
+      i.addEventListener("input", () => { ubah(i.value.trim()); segar(); });
+      segar();
+      return el("div", { class: "field" }, el("label", { for: id, text: f.label }), i, status, bantuan);
     }
     case "harga": {
       const i = el("input", { type: "text", id, inputmode: "numeric", "aria-describedby": desc,

@@ -45,6 +45,35 @@ async function muatConfig() {
   }
 }
 
+/* ---------- header menempel + tombol kembali ke atas ----------
+   Dipasang sebelum pengaturan dimuat supaya langsung berfungsi. */
+{
+  const kepala = $(".kepala");
+  const keAtas = $("#ke-atas");
+  const progres = $("#progres-gulir");
+  const KELILING = 2 * Math.PI * 25;
+  let menunggu = false;
+  const perbarui = () => {
+    menunggu = false;
+    const y = window.scrollY;
+    const maks = document.documentElement.scrollHeight - window.innerHeight;
+    kepala.classList.toggle("tergulir", y > 8);
+    const tampil = y > window.innerHeight * 1.2;
+    keAtas.classList.toggle("tampil", tampil);
+    keAtas.tabIndex = tampil ? 0 : -1;
+    keAtas.setAttribute("aria-hidden", String(!tampil));
+    progres.style.strokeDashoffset = String(KELILING * (1 - (maks > 0 ? Math.min(1, y / maks) : 0)));
+  };
+  window.addEventListener("scroll", () => { if (!menunggu) { menunggu = true; requestAnimationFrame(perbarui); } }, { passive: true });
+  window.addEventListener("resize", perbarui);
+  keAtas.addEventListener("click", () => {
+    const halus = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: halus ? "smooth" : "auto" });
+    $(".logo").focus({ preventScroll: true });
+  });
+  perbarui();
+}
+
 const C = await muatConfig();
 const produkTampil = C.produk.filter((p) => p.tampil);
 const bagianAktif = {
@@ -323,6 +352,22 @@ if (testimoni.length) {
 }
 
 document.getElementById("isi").setAttribute("aria-busy", "false");
+
+/* menu menandai bagian yang sedang dibaca */
+if ("IntersectionObserver" in window) {
+  const tautan = $$("#nav a[href^='#']");
+  const bagian = tautan.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+  const terlihat = new Map();
+  const io = new IntersectionObserver((entri) => {
+    entri.forEach((e) => terlihat.set(e.target.id, e.isIntersecting));
+    const aktif = bagian.find((b) => terlihat.get(b.id));
+    tautan.forEach((a) => {
+      if (aktif && a.getAttribute("href") === "#" + aktif.id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  }, { rootMargin: "-90px 0px -55% 0px" });
+  bagian.forEach((b) => io.observe(b));
+}
 if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 
 /* ---------- papan sticky note ---------- */

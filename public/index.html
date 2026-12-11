@@ -29,7 +29,7 @@
     --huruf:'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
   @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
   body{margin:0;background:var(--kertas);color:var(--tinta);font-family:var(--huruf);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
   img,svg{display:block;max-width:100%}
@@ -46,13 +46,31 @@
   .tombol[aria-disabled="true"],.tombol:disabled{background:#F1ECE4;border-color:#CFC6B8;color:#857B92;box-shadow:none;cursor:not-allowed}
 
   /* ---------- header ---------- */
-  .kepala{padding:22px 0}
+  /* header menempel di atas saat di-scroll */
+  .kepala{position:sticky;top:0;z-index:20;padding:22px 0;background:rgba(255,253,248,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:padding .25s ease,box-shadow .25s ease}
+  .kepala.tergulir{padding:12px 0;box-shadow:0 1px 0 var(--garis),0 10px 24px -18px rgba(43,33,64,.45)}
+  .kepala .logo svg{transition:transform .25s ease}
+  .kepala.tergulir .logo svg{transform:rotate(-8deg) scale(.9)}
   .kepala .wadah{display:flex;align-items:center;justify-content:space-between;gap:16px}
   .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--tinta);text-decoration:none;letter-spacing:-.01em}
   .logo svg{width:28px;height:28px}
   .nav{display:flex;gap:22px}
   .nav a{color:var(--tinta);text-decoration:none;font-weight:500;font-size:15px}
+  .nav a{position:relative;padding:4px 0}
   .nav a:hover{text-decoration:underline;text-underline-offset:4px}
+  .nav a[aria-current="true"]{font-weight:700}
+  .nav a[aria-current="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:3px;border-radius:2px;background:var(--kunyit)}
+
+  /* tombol kembali ke atas, lingkarannya = progres scroll */
+  .ke-atas{position:fixed;right:20px;bottom:20px;z-index:15;width:56px;height:56px;border-radius:50%;border:2px solid var(--tinta);background:var(--kunyit);color:var(--tinta);cursor:pointer;display:grid;place-items:center;padding:0;box-shadow:0 4px 0 var(--tinta);opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .25s ease,transform .25s ease,background .15s}
+  .ke-atas.tampil{opacity:1;transform:none;pointer-events:auto}
+  .ke-atas:hover{background:var(--kunyit-tua)}
+  .ke-atas:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tinta)}
+  .ke-atas .cincin{position:absolute;inset:-2px;width:56px;height:56px;transform:rotate(-90deg)}
+  .ke-atas .jejak{fill:none;stroke:rgba(43,33,64,.15);stroke-width:3}
+  .ke-atas .progres{fill:none;stroke:var(--stempel);stroke-width:3;stroke-linecap:round;stroke-dasharray:157;stroke-dashoffset:157}
+  .ke-atas .panah{position:relative;width:22px;height:22px}
+  @media (prefers-reduced-motion:reduce){.kepala,.ke-atas,.kepala .logo svg{transition:none}}
   .kepala .nav{margin-left:auto}
   .tombol-dukung{font-weight:700;font-size:15px;color:var(--tinta);text-decoration:none;padding:8px 14px;border-radius:999px;border:2px solid var(--tinta);background:var(--note-request)}
   .tombol-dukung:hover{background:var(--kunyit)}
@@ -275,6 +293,7 @@
   @media (max-width:560px){
     body{font-size:16px}
     .nav{display:none}
+    .ke-atas{right:14px;bottom:14px}
     .bagian{padding:64px 0}
     .daftar-jasa{grid-template-columns:1fr}
     .grid-excel{grid-template-columns:1fr}
@@ -486,6 +505,11 @@
     <a href="#papan" data-bagian="papan" data-isi="situs.footer">Ada ide? Tempel di papan request</a>
   </div>
 </footer>
+
+<button type="button" class="ke-atas" id="ke-atas" aria-label="Kembali ke atas" tabindex="-1">
+  <svg class="cincin" viewBox="0 0 56 56" aria-hidden="true"><circle class="jejak" cx="28" cy="28" r="25"/><circle class="progres" id="progres-gulir" cx="28" cy="28" r="25"/></svg>
+  <svg class="panah" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
 
 <script type="module" src="/app.mjs"></script>
 </body>

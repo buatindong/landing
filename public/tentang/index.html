@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tentang — Buatin Dong</title>
+<meta name="description" content="Siapa di balik Buatin Dong dan cara menghubunginya.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4h24v17l-7 7H4z' fill='%23FFD84D'/%3E%3Cpath d='M21 28v-7h7z' fill='%23E0B52E'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/gaya.css">
+</head>
+<body>
+
+<header class="kepala">
+  <div class="wadah">
+    <a class="logo" href="/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 4h24v17l-7 7H4z" fill="#FFD84D" stroke="#2B2140" stroke-width="2" stroke-linejoin="round"/><path d="M21 28v-7h7" fill="#E5AE1C" stroke="#2B2140" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span data-isi="situs.nama">Buatin Dong</span>
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="/#produk">Produk</a>
+      <a href="/#jasa">Jasa</a>
+      <a href="/#papan">Papan request</a>
+      <a href="/tentang/" aria-current="true">Tentang</a>
+    </nav>
+    <a class="tombol-dukung" href="/#dukung" data-donasi>Traktir</a>
+  </div>
+</header>
+
+<main id="isi" aria-busy="true">
+  <section class="tentang" aria-labelledby="judul-tentang">
+    <div class="wadah dinamis">
+      <div class="profil-kiri">
+        <figure class="foto-tempel" id="foto" aria-hidden="true">
+          <div class="inisial" id="inisial">B</div>
+          <figcaption id="keterangan-foto"></figcaption>
+        </figure>
+      </div>
+
+      <div>
+        <span class="halo" aria-hidden="true">halo!</span>
+        <h1 id="judul-tentang" data-isi="tentang.sapaan">Halo, saya yang di balik Buatin Dong.</h1>
+        <p class="peran" data-isi="tentang.peran"></p>
+        <div class="cerita" id="cerita"></div>
+        <ul class="keahlian" id="keahlian" aria-label="Yang biasa dikerjakan"></ul>
+        <p class="fakta" id="fakta"></p>
+
+        <div class="kotak-kontak" id="kontak">
+          <h2>Mau ngobrol?</h2>
+          <p>Tanya soal aplikasi, minta dibuatin, atau sekadar kasih masukan.</p>
+          <div class="aksi" id="aksi-kontak"></div>
+          <small data-isi="tentang.catatanBalas"></small>
+          <ul class="tautan-lain" id="tautan-lain" hidden></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="kaki">
+  <div class="wadah">
+    <span>© <span id="tahun">2026</span> <span data-isi="situs.nama">Buatin Dong</span></span>
+    <span class="tautan-kaki"><a href="/">Beranda</a><a href="/#papan">Papan request</a></span>
+  </div>
+</footer>
+
+<script type="module" src="/tentang.mjs"></script>
+</body>
+</html>

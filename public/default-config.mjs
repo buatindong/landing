@@ -170,6 +170,22 @@ export const DEFAULT_CONFIG = {
     judul: "Semuanya gratis. Mau traktir?",
     teks: "Aplikasi dan ebook Buatin Dong boleh dipakai tanpa bayar. Kalau ada yang menghemat waktumu, traktiranmu membantu aplikasi berikutnya dibuat.",
     ajakSetelahDownload: true
+  },
+
+  /* Halaman /tentang/. Sengaja sedikit info: cukup panggilan, satu kalimat
+     peran, cerita singkat, dan cara menghubungi. */
+  tentang: {
+    tampil: true,
+    sapaan: "Halo, saya yang di balik Buatin Dong.",
+    panggilan: "",
+    peran: "Orang kantor yang mengerjakan urusan pajak, Excel, dan data, lalu membuat alat bantunya sendiri.",
+    foto: "",
+    cerita: "Buatin Dong berawal dari pekerjaan kantor yang itu-itu saja: rename ratusan file, mencocokkan dua rekap, menulis query yang sama berulang kali.\n\nDaripada dikerjakan manual terus, saya buatkan alatnya. Yang terasa membantu, saya rapikan dan bagikan di sini.",
+    keahlian: "Aplikasi desktop, Otomasi Excel, SQL, Aplikasi Android",
+    teksWhatsapp: "Chat di WhatsApp",
+    pesanWhatsapp: "Halo Buatin Dong, saya mau tanya-tanya.",
+    catatanBalas: "Biasanya dibalas dalam 1×24 jam pada hari kerja.",
+    tautan: []
   }
 };
 
@@ -186,12 +202,13 @@ export const TEMPLATE_ITEM = {
   "produk.peraga.baris": { lama: "", baru: "" },
   "alasan.daftar": { judul: "", teks: "" },
   "jasa.daftar": { judul: "", teks: "", harga: "" },
-  "testimoni": { teks: "", nama: "", peran: "" }
+  "testimoni": { teks: "", nama: "", peran: "" },
+  "tentang.tautan": { label: "", url: "" }
 };
 
 const KUNCI_URL = new Set([
   "link", "linkBeli", "linkDemo", "store", "virustotal", "trakteer",
-  "qrisGambar", "gambar", "formAction", "csv"
+  "qrisGambar", "gambar", "formAction", "csv", "foto", "url"
 ]);
 
 /* Hanya izinkan http(s), mailto, tel, dan alamat relatif (mis. "qris.png"

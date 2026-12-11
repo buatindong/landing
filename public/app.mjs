@@ -1,78 +1,10 @@
 /* Halaman publik: ambil pengaturan dari /api/config lalu isi halaman.
    Semua teks dari pengaturan dimasukkan lewat textContent (tidak ada HTML mentah). */
-import { DEFAULT_CONFIG, rapikanConfig, urlAman, formatRupiah } from "./default-config.mjs";
+import { urlAman, formatRupiah } from "./default-config.mjs";
+import { $, $$, el, muatConfig, linkWhatsapp, pasangGulir, isiUmum } from "./umum.mjs";
 
-const $ = (s, root = document) => root.querySelector(s);
-const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
-
-function el(tag, attr = {}, ...anak) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attr)) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k === "class") e.className = v;
-    else if (k === "text") e.textContent = v;
-    else if (k === "href" || k === "src") e.setAttribute(k, urlAman(v) || "#");
-    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
-    else e.setAttribute(k, v === true ? "" : v);
-  }
-  for (const a of anak.flat()) if (a !== null && a !== undefined && a !== false) e.append(a);
-  return e;
-}
-
-const ambil = (obj, jalur) => jalur.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
-
-/* ---------- muat pengaturan ---------- */
-async function muatConfig() {
-  // ?pratinjau = tampilkan draf dari halaman admin (hanya di browser ini, belum disimpan)
-  if (new URLSearchParams(location.search).has("pratinjau")) {
-    try {
-      const draf = JSON.parse(localStorage.getItem("buatindong-pratinjau"));
-      if (draf) {
-        document.body.append(el("div", { class: "pratinjau", text: "Pratinjau draf — belum disimpan" }));
-        return rapikanConfig(draf);
-      }
-    } catch {}
-  }
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 5000);
-    const r = await fetch("/api/config", { signal: ctrl.signal });
-    clearTimeout(t);
-    if (!r.ok) throw new Error(r.status);
-    return rapikanConfig(await r.json());
-  } catch {
-    return rapikanConfig(DEFAULT_CONFIG);
-  }
-}
-
-/* ---------- header menempel + tombol kembali ke atas ----------
-   Dipasang sebelum pengaturan dimuat supaya langsung berfungsi. */
-{
-  const kepala = $(".kepala");
-  const keAtas = $("#ke-atas");
-  const progres = $("#progres-gulir");
-  const KELILING = 2 * Math.PI * 25;
-  let menunggu = false;
-  const perbarui = () => {
-    menunggu = false;
-    const y = window.scrollY;
-    const maks = document.documentElement.scrollHeight - window.innerHeight;
-    kepala.classList.toggle("tergulir", y > 8);
-    const tampil = y > window.innerHeight * 1.2;
-    keAtas.classList.toggle("tampil", tampil);
-    keAtas.tabIndex = tampil ? 0 : -1;
-    keAtas.setAttribute("aria-hidden", String(!tampil));
-    progres.style.strokeDashoffset = String(KELILING * (1 - (maks > 0 ? Math.min(1, y / maks) : 0)));
-  };
-  window.addEventListener("scroll", () => { if (!menunggu) { menunggu = true; requestAnimationFrame(perbarui); } }, { passive: true });
-  window.addEventListener("resize", perbarui);
-  keAtas.addEventListener("click", () => {
-    const halus = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: halus ? "smooth" : "auto" });
-    $(".logo").focus({ preventScroll: true });
-  });
-  perbarui();
-}
+// dipasang sebelum pengaturan dimuat supaya langsung berfungsi
+pasangGulir();
 
 const C = await muatConfig();
 const produkTampil = C.produk.filter((p) => p.tampil);
@@ -89,11 +21,7 @@ document.title = C.situs.judulHalaman || C.situs.nama;
 $('meta[name="description"]')?.setAttribute("content", C.situs.deskripsi);
 $('meta[property="og:title"]')?.setAttribute("content", C.situs.nama);
 $('meta[property="og:description"]')?.setAttribute("content", C.situs.deskripsi);
-$$("[data-isi]").forEach((e) => {
-  const v = ambil(C, e.dataset.isi);
-  if (typeof v === "string") e.textContent = v;
-});
-$("#tahun").textContent = new Date().getFullYear();
+isiUmum(C);
 
 // bagian yang dimatikan: hapus section-nya dan semua tautan ke sana
 for (const [nama, aktif] of Object.entries(bagianAktif)) {
@@ -148,14 +76,8 @@ function ajakTraktir(namaProduk) {
 }
 
 /* ---------- harga & tombol produk ---------- */
-function linkWhatsapp(p) {
-  let nomor = (C.kontak.whatsapp || "").replace(/\D/g, "");
-  if (!nomor) return "";
-  if (nomor.startsWith("0")) nomor = "62" + nomor.slice(1);
-  const pesan = (C.kontak.templatePesan || "")
-    .replaceAll("{produk}", p.nama).replaceAll("{harga}", formatRupiah(p.harga));
-  return "https://wa.me/" + nomor + (pesan ? "?text=" + encodeURIComponent(pesan) : "");
-}
+const linkBeliWhatsapp = (p) => linkWhatsapp(C, (C.kontak.templatePesan || "")
+  .replaceAll("{produk}", p.nama).replaceAll("{harga}", formatRupiah(p.harga)));
 
 /* Menentukan tombol untuk satu produk.
    Gratis : Microsoft Store > link download. Berbayar: Store > linkBeli > WhatsApp. */
@@ -163,7 +85,7 @@ function aksiProduk(p) {
   const berbayar = p.harga > 0;
   const tombol = [];
   if (berbayar) {
-    const beli = p.store || p.linkBeli || linkWhatsapp(p);
+    const beli = p.store || p.linkBeli || linkBeliWhatsapp(p);
     if (beli) {
       tombol.push({
         href: beli,
@@ -304,8 +226,7 @@ C.jasa.daftar.forEach((j) => $("#daftar-jasa").append(el("li", {},
   el("b", { text: j.judul }), el("span", { text: j.teks }),
   j.harga ? el("span", { class: "harga-jasa", text: j.harga }) : null)));
 if (bagianAktif.jasa && C.kontak.whatsapp) {
-  const nomor = C.kontak.whatsapp.replace(/\D/g, "").replace(/^0/, "62");
-  const a = el("a", { class: "tombol", href: "https://wa.me/" + nomor, text: "Chat WhatsApp" });
+  const a = el("a", { class: "tombol", href: linkWhatsapp(C), text: "Chat WhatsApp" });
   a.target = "_blank"; a.rel = "noopener";
   $("#aksi-jasa").append(a);
 }

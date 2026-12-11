@@ -269,6 +269,39 @@ const SKEMA = [
       ]
     }]
   },
+  {
+    id: "tentang", judul: "Tentang",
+    bantuan: "Halaman /tentang/. Cukup info secukupnya: tidak perlu nama lengkap, alamat, atau tempat kerja. Tombol WhatsApp memakai nomor dari tab Kontak & pemesanan.",
+    isi: [
+      { tipe: "kartu", label: "Tampilan", isi: [
+        { tipe: "cek", jalur: "tentang.tampil", label: "Tampilkan halaman Tentang (dan tautannya di menu & footer)" }
+      ]},
+      { tipe: "kartu", label: "Profil singkat", isi: [
+        { tipe: "teks", jalur: "tentang.sapaan", label: "Judul" },
+        { tipe: "baris", kelas: "dua", isi: [
+          { tipe: "teks", jalur: "tentang.panggilan", label: "Nama panggilan (opsional)", bantuan: "Tampil di bawah foto. Boleh nama samaran." },
+          { tipe: "gambar", jalur: "tentang.foto", label: "Foto (opsional)", bantuan: "Kosong = huruf awal di sticky note. Boleh logo atau ilustrasi." }
+        ]},
+        { tipe: "area", jalur: "tentang.peran", label: "Satu kalimat tentang kamu" },
+        { tipe: "area", jalur: "tentang.cerita", label: "Cerita singkat", bantuan: "Pisahkan paragraf dengan satu baris kosong. Dua paragraf pendek sudah cukup." },
+        { tipe: "teks", jalur: "tentang.keahlian", label: "Yang biasa dikerjakan", bantuan: "Pisahkan dengan koma." }
+      ]},
+      { tipe: "kartu", label: "Kontak", isi: [
+        { tipe: "baris", kelas: "dua", isi: [
+          { tipe: "teks", jalur: "tentang.teksWhatsapp", label: "Teks tombol WhatsApp" },
+          { tipe: "teks", jalur: "tentang.catatanBalas", label: "Catatan waktu balas", bantuan: "Kosong = tidak ditampilkan" }
+        ]},
+        { tipe: "area", jalur: "tentang.pesanWhatsapp", label: "Pesan otomatis saat tombol diklik" },
+        { tipe: "daftar", jalur: "tentang.tautan", template: "tentang.tautan", namaItem: "tautan", kecil: true,
+          judulItem: (t) => t.label || "(tautan baru)",
+          isi: [{ tipe: "baris", kelas: "dua", isi: [
+            { tipe: "teks", jalur: "label", label: "Teks", bantuan: "mis. Email, GitHub, LinkedIn", segarkanJudul: true },
+            { tipe: "url", jalur: "url", label: "Link", bantuan: "https://… atau mailto:nama@email.com" }
+          ]}]
+        }
+      ]}
+    ]
+  },
   { id: "cadangan", judul: "Cadangan", khusus: "cadangan" }
 ];
 

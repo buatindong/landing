@@ -4,8 +4,11 @@ Versi baru dari [`buatindong/pertama`](https://github.com/buatindong/pertama). I
 
 ```
 public/
-  index.html            halaman publik (tampilan)
-  app.mjs               mengisi halaman dari /api/config
+  index.html            beranda
+  app.mjs               mengisi beranda dari /api/config
+  tentang/index.html    halaman Tentang (diisi oleh tentang.mjs)
+  umum.mjs              kode bersama: muat pengaturan, header, WhatsApp
+  gaya.css              tampilan semua halaman publik
   default-config.mjs    pengaturan bawaan + pembersih data (dipakai browser & server)
   dapur/                HALAMAN ADMIN (tidak ditautkan dari mana pun)
 netlify/
@@ -48,6 +51,7 @@ Buka `https://<situsmu>/dapur/` lalu masuk dengan `ADMIN_PASSWORD`.
 | **Papan request** | Alamat Google Form, entry ID, link CSV (panduan di bawah). |
 | **Donasi** | Link Trakteer, unggah gambar QRIS, teks ajakan. |
 | **Testimoni** | Hanya testimoni asli dengan izin orangnya. |
+| **Tentang** | Halaman `/tentang/`: judul, nama panggilan, foto (opsional, kosong = huruf awal di sticky note), satu kalimat peran, cerita singkat, keahlian, tombol WhatsApp + pesan otomatis, catatan waktu balas, dan tautan lain (email/GitHub/LinkedIn). Bisa dimatikan; tautannya di menu & footer ikut hilang. |
 | **Cadangan** | 30 versi terakhir otomatis tersimpan setiap kali menyimpan; bisa dimuat kembali. Ekspor/impor JSON, dan kembali ke bawaan. |
 
 Tombol **Pratinjau** membuka situs dengan isi editor saat ini tanpa menyimpan (hanya di browsermu). Tombol **Simpan** langsung menayangkan.
@@ -142,3 +146,11 @@ File aplikasi sebaiknya di-host di GitHub Releases atau Google Drive (unggahan d
 ## QRIS
 
 Potong gambar QRIS sampai kotak QR-nya saja, lalu unggah dari admin → Donasi. Gambar ini bisa dilihat siapa pun; jangan pakai gambar yang memuat nomor rekening atau data pribadi lain.
+
+## Halaman Tentang: apa yang sebaiknya ditampilkan
+
+Cukup yang membuat pengunjung percaya dan tahu cara menghubungi, tanpa membuka data pribadi:
+
+- **Tampilkan:** nama panggilan (boleh nama samaran), satu kalimat peran, 2 paragraf cerita kenapa Buatin Dong dibuat, keahlian, tombol WhatsApp, dan perkiraan waktu balas.
+- **Tidak perlu:** nama lengkap, alamat, nama kantor, tanggal lahir, atau foto wajah kalau tidak nyaman (huruf awal di sticky note sudah cukup).
+- **Saran:** pakai nomor WhatsApp Business atau nomor terpisah dari nomor pribadi, karena nomor di situs publik bisa dilihat dan disimpan siapa pun.

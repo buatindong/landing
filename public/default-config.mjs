@@ -49,6 +49,8 @@ export const DEFAULT_CONFIG = {
       jenis: "Aplikasi desktop",
       label: "Offline",
       deskripsi: "Ganti nama file bukti potong dan faktur pajak secara massal. Ratusan file beres sekaligus, tanpa rename satu per satu.",
+      fitur: "Rename ratusan file bukti potong dan faktur pajak sekaligus\nNama file baru rapi dan seragam\nBerjalan offline: file tidak diunggah ke mana-mana",
+      cocokUntuk: "Staf pajak dan akuntan\nSiapa saja yang rutin merapikan file PDF hasil scan",
       harga: 0,
       hargaCoret: 0,
       catatanHarga: "",
@@ -78,6 +80,8 @@ export const DEFAULT_CONFIG = {
       jenis: "Aplikasi desktop",
       label: "Offline",
       deskripsi: "Bandingkan dua file Excel yang mirip dan langsung lihat sel mana yang berbeda. Cocok untuk mengecek rekap versi lama dan versi baru.",
+      fitur: "Bandingkan dua file Excel yang mirip\nSel yang berbeda langsung ditandai\nBerjalan offline: data tetap di komputermu",
+      cocokUntuk: "Mengecek rekap versi lama dan versi baru\nMencari perubahan angka tanpa mencocokkan manual",
       harga: 0,
       hargaCoret: 0,
       catatanHarga: "",
@@ -99,6 +103,8 @@ export const DEFAULT_CONFIG = {
       jenis: "Ebook",
       label: "",
       deskripsi: "Belajar SQL dari dasar sampai menengah dengan praktek langkah demi langkah. Mulai dari SELECT pertama sampai query yang dipakai di kerjaan.",
+      fitur: "Dari SELECT pertama sampai query yang dipakai di kerjaan\nPraktek langkah demi langkah",
+      cocokUntuk: "Pemula yang ingin mulai belajar SQL\nOrang kantor yang sering mengolah data",
       harga: 0,
       hargaCoret: 0,
       catatanHarga: "",
@@ -197,8 +203,13 @@ export const TEMPLATE_ITEM = {
     deskripsi: "", harga: 0, hargaCoret: 0, catatanHarga: "", teksTombol: "",
     link: "", linkBeli: "", linkDemo: "", store: "",
     versi: "", berkas: "", sha256: "", virustotal: "",
+    detail: "", fitur: "", cocokUntuk: "", kebutuhan: "",
+    video: "", infoDemo: "", sematkanDemo: false,
+    galeri: [], faq: [], catatanRilis: "",
     peraga: { tipe: "gambar", baris: [], judul: "", kode: "", sub: "", gambar: "" }
   },
+  "produk.galeri": { gambar: "", keterangan: "" },
+  "produk.faq": { tanya: "", jawab: "" },
   "produk.peraga.baris": { lama: "", baru: "" },
   "alasan.daftar": { judul: "", teks: "" },
   "jasa.daftar": { judul: "", teks: "", harga: "" },
@@ -208,7 +219,7 @@ export const TEMPLATE_ITEM = {
 
 const KUNCI_URL = new Set([
   "link", "linkBeli", "linkDemo", "store", "virustotal", "trakteer",
-  "qrisGambar", "gambar", "formAction", "csv", "foto", "url"
+  "qrisGambar", "gambar", "formAction", "csv", "foto", "url", "video"
 ]);
 
 /* Hanya izinkan http(s), mailto, tel, dan alamat relatif (mis. "qris.png"

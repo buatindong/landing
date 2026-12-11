@@ -7,6 +7,8 @@ public/
   index.html            beranda
   app.mjs               mengisi beranda dari /api/config
   tentang/index.html    halaman Tentang (diisi oleh tentang.mjs)
+  produk/index.html     katalog /produk/ dan detail /produk/<id>/ (diisi oleh produk.mjs)
+  produk-ui.mjs         label, harga, tombol, peraga produk (dipakai beranda & halaman produk)
   umum.mjs              kode bersama: muat pengaturan, header, WhatsApp
   gaya.css              tampilan semua halaman publik
   default-config.mjs    pengaturan bawaan + pembersih data (dipakai browser & server)
@@ -154,3 +156,26 @@ Cukup yang membuat pengunjung percaya dan tahu cara menghubungi, tanpa membuka d
 - **Tampilkan:** nama panggilan (boleh nama samaran), satu kalimat peran, 2 paragraf cerita kenapa Buatin Dong dibuat, keahlian, tombol WhatsApp, dan perkiraan waktu balas.
 - **Tidak perlu:** nama lengkap, alamat, nama kantor, tanggal lahir, atau foto wajah kalau tidak nyaman (huruf awal di sticky note sudah cukup).
 - **Saran:** pakai nomor WhatsApp Business atau nomor terpisah dari nomor pribadi, karena nomor di situs publik bisa dilihat dan disimpan siapa pun.
+
+## Halaman produk
+
+- `/produk/` menampilkan katalog semua produk yang tampil.
+- `/produk/<id>/` menampilkan detail satu produk, mis. `/produk/gantiin/`. ID diatur di admin (kosong = dibuat dari nama). Mengganti ID berarti alamat lamanya tidak berlaku lagi.
+- Di beranda, judul produk dan tautan "Selengkapnya" mengarah ke halaman ini.
+
+Isinya diatur di admin → **Produk & harga** → buka produknya → bagian **Halaman detail produk** dan **Demo**. Bagian yang kosong tidak ditampilkan:
+
+| Isian | Tampil sebagai |
+|---|---|
+| Penjelasan lengkap | Paragraf "Tentang …" |
+| Fitur, Cocok untuk, Kebutuhan sistem | Daftar centang dan kotak info (satu per baris) |
+| Link demo + **Tampilkan demo langsung** | Aplikasi web dimuat di bingkai browser di halamannya, dengan tombol "Buka di tab baru". Tanpa centang: tombol "Buka demo". |
+| Info demo | Kotak berisi akun demo / petunjuk. Jangan isi akun asli. |
+| Link video | Link YouTube tampil sebagai video (youtube-nocookie); link lain jadi tautan |
+| Galeri | Tangkapan layar; gambar pertama juga dipakai sebagai peraga kalau peraga bertipe gambar dan masih kosong |
+| FAQ | Pertanyaan yang bisa dibuka-tutup |
+| Catatan rilis | Riwayat perubahan per versi |
+
+Tombol **Pratinjau halaman produk** di admin membuka halaman produk dengan isi editor saat ini tanpa menyimpan.
+
+Catatan untuk demo tersemat: sebagian aplikasi web mengirim header `X-Frame-Options` atau `frame-ancestors` yang menolak ditampilkan di bingkai. Untuk aplikasi milikmu sendiri, izinkan domain situs ini di `frame-ancestors`; kalau tidak bisa, matikan centang dan pakai tombol "Buka demo".

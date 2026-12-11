@@ -108,10 +108,34 @@ const SKEMA = [
           { tipe: "url", jalur: "link", label: "Link download", bantuan: "Untuk produk berbayar: link versi gratis/trial (opsional)." },
           { tipe: "url", jalur: "linkBeli", label: "Link pembelian", bantuan: "mis. Lynk.id, Mayar, Tokopedia. Kosong = lewat WhatsApp." }
         ]},
+        { tipe: "url", jalur: "store", label: "Link Microsoft Store", bantuan: "Kalau diisi, jadi tombol utama." },
+
+        { tipe: "subjudul", label: "Halaman detail produk" },
+        { tipe: "tautanHalaman" },
+        { tipe: "area", jalur: "detail", label: "Penjelasan lengkap", bantuan: "Tampil di halaman produk. Pisahkan paragraf dengan satu baris kosong." },
+        { tipe: "area", jalur: "fitur", label: "Yang bisa dilakukan (fitur)", bantuan: "Satu fitur per baris. Tampil sebagai daftar centang." },
         { tipe: "baris", kelas: "dua", isi: [
-          { tipe: "url", jalur: "store", label: "Link Microsoft Store", bantuan: "Kalau diisi, jadi tombol utama." },
-          { tipe: "url", jalur: "linkDemo", label: "Link demo / video" }
+          { tipe: "area", jalur: "cocokUntuk", label: "Cocok untuk", bantuan: "Satu per baris" },
+          { tipe: "area", jalur: "kebutuhan", label: "Kebutuhan sistem", bantuan: "Satu per baris, mis. Windows 10/11, Browser Chrome terbaru" }
         ]},
+        { tipe: "url", jalur: "video", label: "Link video (opsional)", bantuan: "Link YouTube langsung tampil sebagai video di halaman. Link lain jadi tautan." },
+        { tipe: "daftar", jalur: "galeri", template: "produk.galeri", namaItem: "gambar", kecil: true,
+          judulItem: (g) => g.keterangan || g.gambar || "(gambar baru)",
+          isi: [
+            { tipe: "gambar", jalur: "gambar", label: "Gambar / screenshot", bantuan: "Maks 2 MB", segarkanJudul: true },
+            { tipe: "teks", jalur: "keterangan", label: "Keterangan", segarkanJudul: true }
+          ]},
+        { tipe: "daftar", jalur: "faq", template: "produk.faq", namaItem: "pertanyaan", kecil: true,
+          judulItem: (f) => f.tanya || "(pertanyaan baru)",
+          isi: [
+            { tipe: "teks", jalur: "tanya", label: "Pertanyaan", segarkanJudul: true },
+            { tipe: "area", jalur: "jawab", label: "Jawaban" }
+          ]},
+
+        { tipe: "subjudul", label: "Demo" },
+        { tipe: "url", jalur: "linkDemo", label: "Link demo", bantuan: "Untuk aplikasi web: alamat aplikasinya. Bisa juga link video demo." },
+        { tipe: "cek", jalur: "sematkanDemo", label: "Tampilkan demo langsung di halaman produk (untuk aplikasi web)", bantuan: "Aplikasinya dimuat di bingkai browser di halaman produk. Sebagian situs menolak ditampilkan di bingkai; tombol \"Buka di tab baru\" selalu tersedia." },
+        { tipe: "area", jalur: "infoDemo", label: "Info demo (opsional)", bantuan: "mis. akun demo:\nemail: demo@contoh.com\nsandi: demo123\nJangan isi akun asli." },
 
         { tipe: "subjudul", label: "Rilis (bagian Keamanan)" },
         { tipe: "baris", kelas: "dua", isi: [
@@ -120,6 +144,7 @@ const SKEMA = [
         ]},
         { tipe: "teks", jalur: "sha256", label: "SHA-256", bantuan: "PowerShell: Get-FileHash .\\NamaFile.zip -Algorithm SHA256" },
         { tipe: "url", jalur: "virustotal", label: "Link hasil VirusTotal" },
+        { tipe: "area", jalur: "catatanRilis", label: "Catatan rilis (opsional)", bantuan: "Perubahan tiap versi, mis.\n1.2.0 — tambah format faktur baru\n1.1.0 — perbaikan nama file panjang" },
 
         { tipe: "subjudul", label: "Peraga (gambar di samping produk)" },
         { tipe: "pilih", jalur: "peraga.tipe", label: "Jenis peraga", opsi: OPSI_PERAGA, gambarUlang: true },
@@ -341,6 +366,16 @@ function bangunField(f, obj, konteks) {
     case "baris": return el("div", { class: f.kelas || "dua" }, f.isi.map((x) => bangunField(x, obj, konteks)));
     case "kartu": return el("section", { class: "kartu" }, el("h3", { text: f.label }), f.isi.map((x) => bangunField(x, obj, konteks)));
     case "daftar": return bangunDaftar(f, obj);
+    case "tautanHalaman": {
+      // tautan ke halaman produk: versi tayang dan pratinjau isi editor
+      return el("div", { class: "alat-item", style: "justify-content:flex-start;margin:0 0 14px" },
+        el("button", { type: "button", class: "tombol kecil", text: "Pratinjau halaman produk ↗", onclick: () => {
+          localStorage.setItem("buatindong-pratinjau", JSON.stringify(data));
+          const id = rapikanConfig(data).produk[ambil(data, "produk").indexOf(obj)]?.id || obj.id;
+          window.open("/produk/" + encodeURIComponent(id) + "/?pratinjau", "_blank", "noopener");
+        }}),
+        el("span", { class: "bantuan", style: "align-self:center", text: "Alamat setelah disimpan: /produk/" + (obj.id || "…") + "/" }));
+    }
     case "pratinjauHarga": {
       const p = el("p", { class: "bantuan" });
       const isi = () => {

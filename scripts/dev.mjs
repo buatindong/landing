@@ -34,6 +34,13 @@ async function statis(req, res) {
     res.writeHead(200, { "content-type": TIPE[path.extname(berkas)] || "application/octet-stream", "cache-control": "no-store" });
     res.end(isi);
   } catch {
+    // sama seperti aturan redirect di netlify.toml
+    if (/^\/produk\/[^/]+\/?$/.test(url.pathname)) {
+      const isi = await readFile(path.join(folderPublik, "produk", "index.html"));
+      res.writeHead(200, { "content-type": TIPE[".html"], "cache-control": "no-store" });
+      res.end(isi);
+      return;
+    }
     if (!url.pathname.endsWith("/") && !path.extname(url.pathname)) {
       res.writeHead(301, { location: url.pathname + "/" }).end();
       return;

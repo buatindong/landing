@@ -4,6 +4,12 @@
   # tidak ada langkah build: HTML/JS langsung dipakai apa adanya
   command = "echo 'tanpa build'"
 
+# Halaman detail produk: /produk/<id>/ dilayani oleh public/produk/index.html
+[[redirects]]
+  from = "/produk/*"
+  to = "/produk/index.html"
+  status = 200
+
 [functions]
   node_bundler = "esbuild"
 
